@@ -1,463 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Dynamic E-Commerce Cart</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
-
 <body>
 
-    <!-- ================= HEADER ================= -->
-
+    <!-- Top Navigation Bar -->
     <header class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand">
+                <span class="brand-name">Dynamic E-Commerce Cart</span>
+                <span class="brand-tag">Python &amp; Flask</span>
+            </a>
 
-        <div class="logo-section">
-
-            <div class="logo-icon">
-                🛒
-            </div>
-
-            <div class="logo-text">
-                <span>Dynamic</span>
-                <strong>E-Commerce</strong>
-                <b>Cart</b>
-            </div>
-
+            <nav class="nav-links">
+                <a href="#products">Products</a>
+                <a href="#cart" class="nav-cart">
+                    Cart <span class="badge">{{ cart|length }}</span>
+                </a>
+            </nav>
         </div>
-
-
-        <nav>
-
-            <a href="#" class="active">
-                🏠 Home
-            </a>
-
-            <a href="#products">
-                ▦ Products
-            </a>
-
-            <a href="#cart">
-                🛒 Cart
-                <span class="cart-badge">
-                    {{ cart|length }}
-                </span>
-            </a>
-
-        </nav>
-
     </header>
 
+    <!-- Main Page Content -->
+    <main class="container">
 
-    <!-- ================= MAIN ================= -->
-
-    <main class="main-container">
-
-
-        <!-- ================= PRODUCTS ================= -->
-
+        <!-- Left Column: Product Catalog -->
         <section class="products-section" id="products">
-
-            <div class="section-header">
-
+            <div class="section-top">
                 <div>
-
-                    <h1>
-                        🛍️ Available Products
-                    </h1>
-
-                    <div class="heading-line"></div>
-
+                    <h1>Products</h1>
+                    <p class="subtitle">Select a product and quantity to add it to your cart.</p>
                 </div>
 
-
-                <div class="search-box">
-
-                    🔍
-
-                    <input
-                        type="text"
-                        id="searchInput"
-                        placeholder="Search products..."
-                        onkeyup="searchProducts()"
-                    >
-
-                </div>
-
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search products..."
+                    oninput="filterProducts()"
+                >
             </div>
 
-
-            <div class="product-grid" id="productGrid">
-
-
+            <div class="product-grid">
                 {% for product, price in products.items() %}
-
-                <div class="product-card"
-                     data-name="{{ product }}">
+                <div class="product-card" data-name="{{ product }}">
 
                     <!-- Product Image -->
-
-                    <div class="product-image">
-
+                    <div class="product-img-box">
                         <img
                             src="{{ url_for('static', filename='images/' + product + '.jpg') }}"
-                            alt="{{ product }}"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            alt="{{ product|title }}"
                         >
-
-                        <div class="image-placeholder">
-                            🛍️
-                        </div>
-
                     </div>
 
+                    <!-- Product Details & Add Form -->
+                    <div class="product-body">
+                        <h2 class="product-title">{{ product|title }}</h2>
+                        <p class="product-price">₹{{ "{:,}".format(price) }}</p>
 
-                    <!-- Product Information -->
-
-                    <div class="product-info">
-
-                        <h2>
-                            {{ product|title }}
-                        </h2>
-
-                        <p class="product-price">
-                            ₹{{ "{:,}".format(price) }}
-                        </p>
-
-
-                        <!-- Quantity -->
-
-                        <div class="quantity-box">
-
-                            <button
-                                type="button"
-                                onclick="changeQuantity('qty-{{ loop.index }}', -1)"
-                            >
-                                −
-                            </button>
-
+                        <form action="/add" method="POST" class="add-form">
+                            <input type="hidden" name="product" value="{{ product }}">
                             <input
                                 type="number"
-                                id="qty-{{ loop.index }}"
+                                name="quantity"
                                 value="1"
                                 min="1"
+                                class="qty-input"
+                                aria-label="Quantity for {{ product }}"
                             >
-
-                            <button
-                                type="button"
-                                onclick="changeQuantity('qty-{{ loop.index }}', 1)"
-                            >
-                                +
-                            </button>
-
-                        </div>
-
-
-                        <!-- Add To Cart -->
-
-                        <form action="/add"
-                              method="POST">
-
-                            <input
-                                type="hidden"
-                                name="product"
-                                value="{{ product }}"
-                            >
-
-                            <input
-                                type="hidden"
-                                name="quantity"
-                                id="hidden-qty-{{ loop.index }}"
-                                value="1"
-                            >
-
-                            <button
-                                type="submit"
-                                class="add-button"
-                                onclick="setQuantity('qty-{{ loop.index }}', 'hidden-qty-{{ loop.index }}')"
-                            >
-
-                                🛒 Add to Cart
-
-                            </button>
-
+                            <button type="submit" class="btn-primary">Add to Cart</button>
                         </form>
-
                     </div>
 
                 </div>
-
                 {% endfor %}
-
-
             </div>
-
         </section>
 
-
-
-        <!-- ================= CART ================= -->
-
+        <!-- Right Column: Shopping Cart -->
         <aside class="cart-section" id="cart">
-
             <div class="cart-header">
-
-                <div>
-
-                    <h1>
-                        🛒 Your Cart
-                    </h1>
-
-                </div>
-
-                <span class="cart-count">
-                    {{ cart|length }}
-                </span>
-
+                <h2>Your Cart</h2>
+                <span class="badge">{{ cart|length }}</span>
             </div>
 
-
-            <div class="cart-items">
-
-
-                {% if cart %}
-
-
+            {% if cart %}
+                <div class="cart-list">
                     {% for item in cart %}
+                    {% set name = item[0] %}
+                    {% set qty = item[1] %}
+                    {% set unit_price = products[name] %}
 
                     <div class="cart-item">
+                        <img
+                            src="{{ url_for('static', filename='images/' + name + '.jpg') }}"
+                            alt="{{ name|title }}"
+                            class="cart-thumb"
+                        >
 
-                        <div class="cart-product-image">
-
-                            <img
-                                src="{{ url_for('static', filename='images/' + item[0] + '.jpg') }}"
-                                alt="{{ item[0] }}"
-                                onerror="this.style.display='none';"
-                            >
-
+                        <div class="cart-details">
+                            <h3>{{ name|title }}</h3>
+                            <p>₹{{ "{:,}".format(unit_price) }} × {{ qty }} = <strong>₹{{ "{:,}".format(unit_price * qty) }}</strong></p>
                         </div>
-
-
-                        <div class="cart-product-info">
-
-                            <h3>
-                                {{ item[0]|title }}
-                            </h3>
-
-                            <p>
-                                ₹{{ "{:,}".format(products[item[0]]) }}
-                            </p>
-
-                        </div>
-
-
-                        <div class="cart-quantity">
-
-                            × {{ item[1] }}
-
-                        </div>
-
 
                         <a
-                            href="/remove/{{ item[0] }}"
-                            class="remove-button"
-                            title="Remove one item"
+                            href="/remove/{{ name }}"
+                            class="btn-remove"
+                            title="Remove one {{ name }}"
                         >
-                            🗑️
+                            −1
                         </a>
-
                     </div>
-
                     {% endfor %}
+                </div>
 
-
-                {% else %}
-
-                    <div class="empty-cart">
-
-                        <div class="empty-icon">
-                            🛒
-                        </div>
-
-                        <h3>
-                            Your cart is empty
-                        </h3>
-
-                        <p>
-                            Add some products to get started.
-                        </p>
-
+                <!-- Order Summary -->
+                <div class="summary">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ "{:,.2f}".format(subtotal) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span>₹{{ "{:,.2f}".format(tax) }}</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>₹{{ "{:,.2f}".format(total) }}</span>
                     </div>
 
-                {% endif %}
-
-
-            </div>
-
-
-            <!-- ================= ORDER SUMMARY ================= -->
-
-            <div class="order-summary">
-
-                <h2>
-                    🧾 Order Summary
-                </h2>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Subtotal
-                    </span>
-
-                    <strong>
-                        ₹{{ "{:,.2f}".format(subtotal) }}
-                    </strong>
-
+                    <button
+                        type="button"
+                        class="btn-checkout"
+                        onclick="showCheckoutMessage()"
+                    >
+                        Checkout
+                    </button>
+                    <p id="checkoutMsg" class="checkout-msg"></p>
                 </div>
-
-
-                <div class="summary-row">
-
-                    <span>
-                        Tax (5%)
-                    </span>
-
-                    <strong>
-                        ₹{{ "{:,.2f}".format(tax) }}
-                    </strong>
-
+            {% else %}
+                <div class="empty-cart">
+                    <p>Your cart is empty.</p>
+                    <span>Add products from the left to see your total.</span>
                 </div>
-
-
-                <hr>
-
-
-                <div class="final-total">
-
-                    <span>
-                        Final Total
-                    </span>
-
-                    <strong>
-                        ₹{{ "{:,.2f}".format(total) }}
-                    </strong>
-
-                </div>
-
-
-                <button class="checkout-button"
-                        onclick="checkoutMessage()">
-
-                    🔒 Proceed to Checkout
-                    →
-
-                </button>
-
-            </div>
-
-
+            {% endif %}
         </aside>
 
     </main>
 
-
-    <!-- ================= FOOTER ================= -->
-
-    <footer>
-
-        <p>
-            © 2026
-            <strong>Dynamic E-Commerce Cart</strong>
-            |
-            Built with ❤️ using Python & Flask
-        </p>
-
+    <!-- Simple Footer -->
+    <footer class="footer">
+        <p>Dynamic E-Commerce Cart &bull; Built with Python &amp; Flask</p>
     </footer>
 
-
-
-    <!-- ================= JAVASCRIPT ================= -->
-
+    <!-- Simple JavaScript for Live Search & Checkout Message -->
     <script>
+        function filterProducts() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const cards = document.querySelectorAll(".product-card");
 
-        function changeQuantity(inputId, amount) {
-
-            const input = document.getElementById(inputId);
-
-            let value = parseInt(input.value);
-
-            value = value + amount;
-
-            if (value < 1) {
-                value = 1;
-            }
-
-            input.value = value;
-        }
-
-
-        function setQuantity(inputId, hiddenId) {
-
-            const quantity =
-                document.getElementById(inputId).value;
-
-            document.getElementById(hiddenId).value = quantity;
-        }
-
-
-        function searchProducts() {
-
-            const search =
-                document.getElementById("searchInput")
-                .value
-                .toLowerCase();
-
-            const cards =
-                document.querySelectorAll(".product-card");
-
-
-            cards.forEach(function(card) {
-
-                const name =
-                    card.getAttribute("data-name")
-                    .toLowerCase();
-
-                if (name.includes(search)) {
-
-                    card.style.display = "block";
-
-                } else {
-
-                    card.style.display = "none";
-
-                }
-
+            cards.forEach(function (card) {
+                const name = card.getAttribute("data-name").toLowerCase();
+                card.style.display = name.includes(query) ? "flex" : "none";
             });
-
         }
 
-
-        function checkoutMessage() {
-
-            alert(
-                "Checkout system is ready for the next development step!"
-            );
-
+        function showCheckoutMessage() {
+            const msg = document.getElementById("checkoutMsg");
+            msg.textContent = "Order summary ready! Thank you for shopping.";
         }
-
     </script>
 
-
 </body>
-
 </html>
